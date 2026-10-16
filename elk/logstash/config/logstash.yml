@@ -1,0 +1,6 @@
+# Minimal Logstash configuration for Docker
+http.host: "0.0.0.0"
+xpack.monitoring.enabled: false
+path.data: /usr/share/logstash/data
+path.logs: /usr/share/logstash/logs
+

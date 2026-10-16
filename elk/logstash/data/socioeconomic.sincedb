@@ -1,0 +1,3 @@
+55034 0 2080 375498 1764428048.382432 /usr/share/logstash/data/global-daily-commodity-prices-dataset.csv
+55044 0 2080 36494614 1764428048.380419 /usr/share/logstash/data/us-daily-crimes-dataset.csv
+55048 0 2080 28464 1764428048.384794 /usr/share/logstash/data/us-significant-cataclysms-dataset.csv

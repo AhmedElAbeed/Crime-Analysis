@@ -1,0 +1,28 @@
+# Large binary/archive files
+*.tgz
+*.tar.gz
+*.zip
+*.jar
+
+# Elasticsearch internal data (runtime data, not source)
+elk/elasticsearch/indices/
+elk/elasticsearch/data/
+elk/elasticsearch/nodes/
+
+# Spark binary distribution
+spark/server-script/spark-*.tgz
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db

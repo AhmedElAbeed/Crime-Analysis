@@ -1,0 +1,67 @@
+input {
+  file {
+    path => "/usr/share/logstash/data/us-daily-crimes-dataset.csv"
+    start_position => "beginning"
+    sincedb_path => "/dev/null"
+    codec => plain { charset => "UTF-8" }
+  }
+}
+
+filter {
+  mutate { gsub => [ "message", "^\xEF\xBB\xBF", "" ] }
+
+  dissect {
+    mapping => {
+      "message" => '%{incident_date},"%{city}","%{state}","%{region}","%{population_group}",%{offender_count},%{offender_race},"%{offense_type}",%{victim_count},"%{location}","%{bias_type}","%{victim_type}'
+    }
+  }
+
+  mutate {
+    strip => [ "incident_date", "city" "state" "offense_type" "location" "bias_type" "offender_race" ]
+    convert => { "offender_count" => "integer"  "victim_count" => "integer" }
+  }
+
+  ruby {
+    code => "
+      d = event.get('incident_date')
+      if d && d =~ /^(\d{1,2}-[A-Z]{3})-(\d{2})$/
+        year2 = $2.to_i
+        full_year = year2 < 25 ? '20' + $2 : '19' + $2
+        event.set('incident_date', $1 + '-' + full_year)
+      end
+    "
+  }
+
+  date {
+    match => [ "incident_date", "dd-MMM-yyyy" ]
+    target => "@timestamp"
+    timezone => "UTC"
+  }
+
+  mutate {
+    add_field => {
+      "crime_total_count"             => "1"
+      "cataclysm_total_count"      => "0"
+      "corn_avg_price_per_pound"   => "0.0"
+      "wheat_avg_price_per_pound"  => "0.0"
+      "coffee_avg_price_per_pound" => "0.0"
+    }
+    convert => {
+      "crime_total_count"          => "integer"
+      "cataclysm_total_count"      => "integer"
+      "corn_avg_price_per_pound"   => "float"
+      "wheat_avg_price_per_pound"  => "float"
+      "coffee_avg_price_per_pound" => "float"
+    }
+    remove_field => [ "message", "host", "path", "incident_date", "population_group", "region", "victim_type" ]
+  }
+}
+
+output {
+  elasticsearch {
+    hosts => ["http://elasticsearch:9200"]
+    index => "prices-cataclysms-crimes-1975-2020"
+    document_id => "%{@timestamp}"
+  }
+  stdout { codec => rubydebug { metadata => false } }
+}
